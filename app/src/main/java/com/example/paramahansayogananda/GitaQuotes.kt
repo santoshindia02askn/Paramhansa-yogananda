@@ -148,6 +148,8 @@ object GitaQuotes {
         }.start()
     }
 
+    fun today(context: Context): GitaQuote = todayQuote(context)
+
     fun todayQuote(context: Context): GitaQuote {
         val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
         val cached = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CACHE_KEY, null)
