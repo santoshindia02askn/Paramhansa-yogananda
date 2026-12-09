@@ -1,0 +1,22 @@
+परमहंस योगानंद ऐप — सीधे APK बनाने के निर्देश
+
+इस पैकेज में Android Studio प्रोजेक्ट खोलने की जरूरत नहीं है। GitHub Actions ऑनलाइन बिल्ड करेगा।
+
+1. लैपटॉप में https://github.com खोलें और अपने खाते में साइन इन करें।
+2. New repository बनाएं। नाम रखें: ParamahansaYoganandaApp
+3. इस ZIP को Extract करें। Extract हुए ParamahansaYoganandaApp फोल्डर के अंदर की सभी फाइलें और .github फोल्डर नई repository में अपलोड करें।
+   ध्यान दें: .github फोल्डर भी अपलोड होना चाहिए।
+4. अपलोड के बाद repository में Actions टैब खोलें।
+5. बाईं ओर Build Android APK चुनें और Run workflow दबाएं।
+6. बिल्ड पूरा होने पर उसी रन के Artifacts भाग में Paramahansa-Yogananda-debug-APK डाउनलोड करें।
+7. ZIP खोलकर app-debug.apk अपने Samsung मोबाइल में भेजें और इंस्टॉल करें।
+
+महत्वपूर्ण:
+- यह ऑनलाइन बिल्ड कॉन्फ़िगरेशन है; APK अभी इस पैकेज के अंदर बनी हुई नहीं है।
+- पहली बार GitHub पर repository बनाने और फाइलें अपलोड करने की जरूरत होगी।
+- APK तभी मिलेगी जब GitHub Actions का बिल्ड सफल होगा।
+- Android Studio इंस्टॉल करने की जरूरत नहीं है।
+
+नई सुविधाएँ: सुबह 7:00 बजे दैनिक भगवद्गीता notification (Android notification permission की अनुमति जरूरी); ध्यान टाइमर 5, 10, 15 और 20 मिनट के विकल्पों के साथ।
+
+ध्यान दें: पहली बार 365 श्लोक डाउनलोड करने के लिए फोन में इंटरनेट चालू रखें। ऐप को Notification permission दें।
