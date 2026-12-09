@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="saffron_primary">#E65100</color>
+    <color name="saffron_light">#FF8F00</color>
+    <color name="gold_accent">#FFD54F</color>
+    <color name="deep_indigo">#1A237E</color>
+    <color name="royal_purple">#4A148C</color>
+    <color name="lotus_pink">#C2185B</color>
+    <color name="emerald_peace">#00695C</color>
+    <color name="cream_bg">#FFF8EE</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text_dark">#211A14</color>
+    <color name="text_muted">#6D5D4E</color>
+</resources>
