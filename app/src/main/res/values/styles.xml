@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:colorPrimary">@color/saffron_primary</item>
-        <item name="android:colorPrimaryDark">@color/deep_indigo</item>
-        <item name="android:colorAccent">@color/lotus_pink</item>
-        <item name="android:statusBarColor">@color/saffron_primary</item>
-        <item name="android:navigationBarColor">@color/deep_indigo</item>
-        <item name="android:windowBackground">@color/cream_bg</item>
-        <item name="android:fontFamily">sans-serif</item>
+    <style name="Theme.ParamahansaLight" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/light_bg</item>
+        <item name="android:colorBackground">@color/light_bg</item>
+        <item name="android:statusBarColor">@color/light_card_alt</item>
+        <item name="android:navigationBarColor">@color/light_card_alt</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
 </resources>
