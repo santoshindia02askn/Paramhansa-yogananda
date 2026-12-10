@@ -4,9 +4,9 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher_yogananda"
+        android:icon="@android:drawable/sym_def_app_icon"
         android:label="परमहंस योगानंद साधना"
-        android:roundIcon="@drawable/ic_launcher_yogananda"
+        android:roundIcon="@android:drawable/sym_def_app_icon"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
