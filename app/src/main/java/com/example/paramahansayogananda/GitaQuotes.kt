@@ -1,182 +1,194 @@
 package com.example.paramahansayogananda
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
 
 data class GitaQuote(
     val reference: String,
     val verse: String,
     val meaning: String,
-    val message: String
+    val message: String,
+    val sadhanaPracticeTitle: String = "दैनिक साधना अभ्यास",
+    val sadhanaPracticeDetails: String = "प्रातः 7:00 बजे ऑनलाइन अभ्यास उपलब्ध होता है।"
 )
 
 object GitaQuotes {
-    private const val PREFS = "gita_verses_cache"
-    private const val CACHE_KEY = "verses_json"
-    private const val SOURCE_URL = "https://raw.githubusercontent.com/AdiyogiArts/gita-json/main/base.json"
+    // ऑनलाइन 365 गीता श्लोक व दैनिक साधना अभ्यास का स्रोत (बिना स्थायी सेव किए)
+    const val SOURCE_URL =
+        "https://raw.githubusercontent.com/santoshindia02askn/Paramhansa-yogananda/main/docs/daily_gita_sadhana_365.json"
 
-    val allBuiltInQuotes = listOf(
-        GitaQuote(
-            "अध्याय 2 • श्लोक 47",
-            "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥",
-            "तुम्हारा अधिकार केवल कर्म करने में है, उसके फलों में कभी नहीं। तुम कर्मफल के कारण मत बनो और न ही अकर्मण्यता में आसक्त हो।",
-            "योगानंद संदेश: पूरी निष्ठा से अपना कर्तव्य निभाएँ और फल ईश्वर को समर्पित कर दें — यही निष्काम कर्मयोग है।"
-        ),
-        GitaQuote(
-            "अध्याय 2 • श्लोक 14",
-            "मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः।\nआगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत॥",
-            "हे कौन्तेय! इंद्रियों और विषयों के संयोग से उत्पन्न होने वाले सुख-दुःख और सर्दी-गर्मी आने-जाने वाले तथा अनित्य हैं; इन्हें धैर्यपूर्वक सहन करो।",
-            "योगानंद संदेश: जीवन के उतार-चढ़ाव अस्थायी हैं। भीतर की आत्मा सदैव अचल और शांत रहती है।"
-        ),
-        GitaQuote(
-            "अध्याय 4 • श्लोक 7",
-            "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत।\nअभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम्॥",
-            "जब-जब धर्म की हानि और अधर्म की वृद्धि होती है, तब-तब मैं स्वयं को प्रकट करता हूँ।",
-            "योगानंद संदेश: जब भी मन में अंधकार या निराशा आए, प्रार्थना और ध्यान से ईश्वर अपने भीतर प्रकाश प्रकट करते हैं।"
-        ),
-        GitaQuote(
-            "अध्याय 4 • श्लोक 29",
-            "अपाने जुह्वति प्राणं प्राणेऽपानं तथापरे।\nप्राणापानगती रुद्ध्वा प्राणायामपरायणाः॥",
-            "कुछ योगी अपान में प्राण का और प्राण में अपान का हवन करते हैं तथा प्राण-अपान की गति को संतुलित कर प्राणायाम में लीन रहते हैं।",
-            "योगानंद संदेश: गीता के इस श्लोक में भगवान श्रीकृष्ण ने प्रत्यक्ष रूप से क्रिया योग के विज्ञान का वर्णन किया है।"
-        ),
-        GitaQuote(
-            "अध्याय 6 • श्लोक 5",
-            "उद्धरेदात्मनात्मानं नात्मानमवसादयेत्।\nआत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः॥",
-            "मनुष्य को चाहिए कि वह अपने मन से स्वयं का उद्धार करे, स्वयं को नीचे न गिराए; क्योंकि यह मन ही अपना मित्र है और यही अपना शत्रु है।",
-            "योगानंद संदेश: अनुशासित और ध्यानमग्न मन आपका सबसे बड़ा मित्र और मार्गदर्शक बन जाता है।"
-        ),
-        GitaQuote(
-            "अध्याय 6 • श्लोक 26",
-            "यतो यतो निश्चरति मनश्चञ्चलमस्थिरम्।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत्॥",
-            "यह चंचल और अस्थिर मन जहाँ-जहाँ भी भटक कर जाए, वहाँ-वहाँ से इसे हटाकर बार-बार आत्मा में ही स्थिर करना चाहिए।",
-            "योगानंद संदेश: ध्यान में मन के भटकने पर निराश न हों; प्रेमपूर्वक उसे बार-बार भीतर ले आएँ।"
-        ),
-        GitaQuote(
-            "अध्याय 9 • श्लोक 22",
-            "अनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते।\nतेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम्॥",
-            "जो भक्त अनन्य भाव से मेरा चिंतन करते हुए मेरी उपासना करते हैं, उन नित्य मुझमें जुड़े भक्तों का योगक्षेम (रक्षा और आवश्यकताओं का वहन) मैं स्वयं करता हूँ।",
-            "योगानंद संदेश: जब आप ईश्वर पर पूर्ण विश्वास रखते हैं, तो वे स्वयं आपकी रक्षा और मार्गदर्शन करते हैं।"
-        ),
-        GitaQuote(
-            "अध्याय 10 • श्लोक 20",
-            "अहमात्मा गुडाकेश सर्वभूताशयस्थितः।\nअहमादिश्च मध्यं च भूतानामन्त एव च॥",
-            "हे अर्जुन! मैं ही समस्त प्राणियों के हृदय में स्थित आत्मा हूँ और मैं ही समस्त भूतों का आदि, मध्य और अंत हूँ।",
-            "योगानंद संदेश: ईश्वर कहीं दूर आकाश में नहीं, वे हमारे ही हृदय में सबसे निकट विराजमान हैं।"
-        ),
-        GitaQuote(
-            "अध्याय 12 • श्लोक 13",
-            "अद्वेष्टा सर्वभूतानां मैत्रः करुण एव च।\nनिर्ममो निरहङ्कारः समदुःखसुखः क्षमी॥",
-            "जो किसी भी प्राणी से द्वेष नहीं करता, सबका मित्र है, करुणामय है, ममता व अहंकार से रहित तथा सुख-दुःख में सम और क्षमाशील है, वह भक्त मुझे अत्यंत प्रिय है।",
-            "योगानंद संदेश: करुणा, क्षमा और अहंकार-शून्यता ही सच्ची आध्यात्मिकता के लक्षण हैं।"
-        ),
-        GitaQuote(
-            "अध्याय 15 • श्लोक 7",
-            "ममैवांशो जीवलोके जीवभूतः सनातनः।\nमनःषष्ठानीन्द्रियाणि प्रकृतिस्थानि कर्षति॥",
-            "इस संसार में यह सनातन जीवात्मा मेरा ही अंश है, जो प्रकृति में स्थित मन और पाँच इंद्रियों को आकर्षित करता है।",
-            "योगानंद संदेश: आप केवल एक दुर्बल शरीर नहीं, बल्कि सर्वशक्तिमान परमात्मा के शाश्वत अंश हैं।"
-        ),
-        GitaQuote(
-            "अध्याय 18 • श्लोक 66",
-            "सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज।\nअहं त्वां सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः॥",
-            "समस्त संकीर्ण धर्मों और चिंताओं को त्यागकर केवल एक मेरी शरण में आ जाओ; मैं तुम्हें सभी पापों से मुक्त कर दूँगा, शोक मत करो।",
-            "योगानंद संदेश: पूर्ण शरणागति के बाद कोई भय या चिंता शेष नहीं रहती।"
-        ),
-        GitaQuote(
-            "अध्याय 18 • श्लोक 78",
-            "यत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः।\nतत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम॥",
-            "जहाँ योगेश्वर श्रीकृष्ण हैं और जहाँ धनुर्धारी अर्जुन हैं, वहाँ निश्चित रूप से लक्ष्मी, विजय, विभूति और अटल नीति विद्यमान रहती है।",
-            "योगानंद संदेश: जहाँ ईश्वर (ज्ञान) और निष्ठावान साधक (कर्म) का मिलन होता है, वहाँ विजय निश्चित है।"
-        )
-    )
+    // केवल चालू सेशन/दिन की मेमोरी में अस्थायी होल्ड — डिस्क या SharedPreferences में स्थायी सेव नहीं
+    private var volatileDayKey: String? = null
+    private var volatileQuote: GitaQuote? = null
 
-    val dailyReflections: List<DailyReflection> = listOf(
-        DailyReflection(1, "प्रातःकाल का शांत संकल्प", "मन को शांत रखकर किया गया एक छोटा प्रयास भी महान परिवर्तन लाता है।",
-            "आज सुबह दिन की शुरुआत करने से पहले 5 मिनट मौन बैठें और अपने भीतर की शांति से जुड़ें।", "तीन गहरी साँसें लेकर ईश्वर को धन्यवाद दें।"),
-        DailyReflection(2, "कर्म में पूजा का भाव", "संसार में रहो, पर संसार को अपने भीतर मत बसने दो। — लाहिड़ी महाशय",
-            "अपने काम, पढ़ाई या परिवार की सेवा को बोझ न समझकर ईश्वर की पूजा समझें।", "आज अपना सबसे कठिन कार्य मुस्कुराते हुए पूरा करें।"),
-        DailyReflection(3, "असीम आत्मबल का स्मरण", "आपकी आत्मा में इतनी शक्ति है कि वह किसी भी बाधा को पार कर सकती है।",
-            "स्वयं को छोटा या असहाय न मानें; आप अनंत चेतना के अंश हैं।", "आईने में देखकर संकल्प लें: 'मैं शांत और समर्थ हूँ।'"),
-        DailyReflection(4, "मौन की शक्ति", "शब्द केवल सतह पर तैरते हैं; गहरा सत्य मौन में प्रकट होता है।",
-            "व्यर्थ बोलने और बहस करने से हमारी आंतरिक ऊर्जा नष्ट होती है।", "आज एक घंटा अनावश्यक बातचीत से दूर रहकर मौन का आनंद लें।"),
-        DailyReflection(5, "कृतज्ञता का चमत्कार", "कृतज्ञ हृदय में ईश्वर का प्रेम सबसे शीघ्र प्रवेश करता है।",
-            "जो हमारे पास नहीं है उसकी शिकायत छोड़ें और जो प्राप्त है उसके लिए आभार मानें।", "आज रात सोने से पहले 3 अच्छी घटनाओं के लिए धन्यवाद दें।"),
-        DailyReflection(6, "निडरता का पाठ", "जब परमात्मा आपके साथ हैं, तो भय का कोई अस्तित्व नहीं रहता।",
-            "भय केवल अंधकार की तरह है; ज्ञान और ध्यान का प्रकाश आते ही वह मिट जाता है।", "किसी पुरानी चिंता को आज ईश्वर के हाथों में सौंप दें।"),
-        DailyReflection(7, "सात्विक आहार व शुद्धि", "जैसा अन्न, वैसा मन; शुद्ध आहार से ध्यान में सहजता आती है।",
-            "शरीर आत्मा का मंदिर है, इसे ताजे और सात्विक भोजन से पोषित करें।", "आज पर्याप्त जल पिएँ और सादा, सुपाच्य भोजन करें।"),
-        DailyReflection(8, "क्षमा की स्वतंत्रता", "क्षमा करना दूसरों पर नहीं, स्वयं अपने मन पर सबसे बड़ा उपकार है।",
-            "कड़वाहट को मन में रखने से हमारा ही ध्यान भंग होता है।", "मन ही मन उन सभी को क्षमा करें जिन्होंने कभी आपका दिल दुखाया हो।"),
-        DailyReflection(9, "असफलता से विजय की ओर", "असफलता का मौसम ही सफलता के बीज बोने का सर्वोत्तम समय है। — योगानंद",
-            "यदि किसी लक्ष्य में देरी हो रही है, तो हार न मानें; अपना प्रयास और शांति बढ़ाएँ।", "आज फिर से नए उत्साह के साथ एक छोटा कदम बढ़ाएँ।"),
-        DailyReflection(10, "प्रकृति में परमात्मा", "हर खिलता फूल और बहती हवा ईश्वर के प्रेम का संदेश लाती है।",
-            "स्क्रीन की दुनिया से निकलकर कुछ पल आकाश, पेड़ों और सूर्य को निहारें।", "5 मिनट खुले आकाश के नीचे टहलें और गहरी साँस लें।"),
-        DailyReflection(11, "वाणी की मधुरता", "सत्य और प्रिय बोलना भी एक महान तपस्या है।",
-            "कठोर शब्द किसी का हृदय तोड़ सकते हैं, जबकि मधुर वाणी घाव भर देती है।", "आज हर व्यक्ति से विनम्रता और सम्मान से बात करें।"),
-        DailyReflection(12, "निरंतर अभ्यास की महिमा", "बनत बनत बन जाई — रोज़ थोड़ा अभ्यास ही सिद्धि दिलाता है।",
-            "एक दिन 2 घंटे ध्यान करने से बेहतर है प्रतिदिन 15 मिनट नियमित ध्यान करना।", "आज के ध्यान का समय अभी निश्चित करें।"),
-        DailyReflection(13, "सादगी में ही सच्चा सुख", "आवश्यकता से अधिक संग्रह मन को बोझिल बनाता है।",
-            "भीतर का संतोष बाहरी वैभव से कहीं अधिक मूल्यवान है।", "आज किसी जरूरतमंद की चुपचाप सहायता करें।"),
-        DailyReflection(14, "सकारात्मक विचारों का कवच", "हम वही बन जाते हैं जो हम निरंतर सोचते हैं।",
-            "नकारात्मक समाचार और चिंताओं से मन की रक्षा करें।", "तीन बार दोहराएँ: 'दिव्य प्रकाश मेरा मार्गदर्शन कर रहा है।'")
-    )
+    private fun buildExtendedMeaning(
+        coreMeaning: String,
+        chapterNumber: Int,
+        verseNumber: Int
+    ): String {
+        val page1 = """
+[पृष्ठ 1 — मूल श्लोक भाव, शब्दार्थ और आध्यात्मिक संदर्भ]
+भगवद्गीता के अध्याय $chapterNumber, श्लोक $verseNumber का यह संदेश साधक को बाहरी परिस्थितियों की हलचल से ऊपर उठाकर आत्मिक स्थिरता की ओर ले जाता है। $coreMeaning
+जब मन बाहर की घटनाओं, प्रशंसा या आलोचना की प्रतिक्रिया में भटकता है, तब यह श्लोक स्मरण दिलाता है कि वास्तविक स्थिरता भीतर की शांत चेतना में स्थित है। शब्दार्थ और भावार्थ दोनों स्तरों पर यह वचन साधक को विवेक, संयम और आंतरिक जागृति का मार्ग दिखाता है।
+        """.trimIndent()
 
-    fun todayReflection(): DailyReflection {
-        val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-        return dailyReflections[(day - 1) % dailyReflections.size]
+        val page2 = """
+[पृष्ठ 2 — योगानंद जी एवं साधना परंपरा के आलोक में गहरा विवेचन]
+गुरु परंपरा और योग साधना की दृष्टि से प्रत्येक विचार, भाव और श्वास एक सूक्ष्म ऊर्जा-तरंग के समान है। जब साधक बिना राग-द्वेष या फल की आसक्ति के अपने कर्तव्य को शुद्ध भाव से करता है, तब कर्म बंधन नहीं बनता बल्कि चित्त को निर्मल करता है।
+रीढ़ के मेरुदंड और शांत ध्यान की एकाग्रता के साथ जब इस श्लोक का मनन किया जाता है, तब साधक यह अनुभव करने लगता है कि वह बदलते विचारों और भावनाओं का साक्षी है, उनका वशीभूत नहीं।
+        """.trimIndent()
+
+        val page3 = """
+[पृष्ठ 3 — दैनिक जीवन, कार्यक्षेत्र और तनाव में व्यावहारिक प्रयोग]
+दिन भर के कार्यों, ज़िम्मेदारियों या कठिन परिस्थितियों के बीच जब तनाव, क्रोध या उतावलापन जन्म ले, तब एक क्षण रुककर गहरी और शांत श्वास लें तथा इस श्लोक के अर्थ को स्मरण करें।
+परिणाम की चिंता के बजाय अपने कर्म की गुणवत्ता, सत्यनिष्ठा और शांत उपस्थिति पर ध्यान केंद्रित करने से निर्णय अधिक स्पष्ट होते हैं और मन की ऊर्जा बिखरने से बचती है।
+        """.trimIndent()
+
+        val page4 = """
+[पृष्ठ 4 — आत्म-विश्लेषण, साधना और आंतरिक शांति का अभ्यास]
+साधना के दौरान स्वयं से यह प्रश्न पूछें कि क्या आज मेरे विचार, शब्द और व्यवहार शांति, समता और सेवा के अनुकूल हैं।
+जब हम प्रतिदिन इस श्लोक के भाव को अपने आचरण में उतारते हैं, तब बाहरी कोलाहल या प्रतिकूल स्थितियों के बावजूद भीतर एक शांत, अडिग और स्पष्ट आंतरिक आधार बनता है।
+        """.trimIndent()
+
+        val page5 = """
+[पृष्ठ 5 — संपूर्ण चिंतन का सार एवं दैनिक संकल्प]
+इस श्लोक की 4 से 5 पृष्ठों की इस विस्तृत व्याख्या का मूल सार यही है कि आत्म-संयम, विवेक और शांत समर्पण से जीवन की हर यात्रा सार्थक बनती है।
+आज के दिन का संकल्प रखें कि आप शांत मन से अपना कर्तव्य निभाएंगे, व्यर्थ की प्रतिक्रियाओं से बचेंगे, और हर अनुभव को आत्मिक विकास की सीढ़ी बनाएंगे।
+        """.trimIndent()
+
+        return listOf(page1, page2, page3, page4, page5).joinToString("\n\n")
     }
 
-    fun refreshFromInternet(context: Context) {
-        Thread {
-            try {
-                val connection = (URL(SOURCE_URL).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 12000
-                    readTimeout = 20000
-                }
-                val text = connection.inputStream.bufferedReader().use { it.readText() }
-                if (text.contains("verse") || text.contains("1")) {
-                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                        .edit()
-                        .putString(CACHE_KEY, text)
-                        .apply()
-                }
-            } catch (_: Exception) {
-            }
-        }.start()
+    private fun buildExtendedMessage(coreMessage: String): String {
+        return """
+$coreMessage
+
+• आज का चिंतन: हर स्थिति में शांत प्रतिक्रिया चुनें और भीतर की स्थिरता को प्राथमिकता दें।
+• दैनिक साधना सूत्र: शांत श्वास और ध्यान से मन को केंद्र में लाएं, फिर कर्म करें।
+        """.trimIndent()
     }
 
-    fun today(context: Context): GitaQuote = todayQuote(context)
-
-    fun todayQuote(context: Context): GitaQuote {
-        val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-        val cached = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CACHE_KEY, null)
-        if (!cached.isNullOrBlank()) {
-            try {
-                val root = JSONObject(cached)
-                val keys = root.keys().asSequence().toList()
-                if (keys.isNotEmpty()) {
-                    val key = keys[day % keys.size]
-                    val item = root.optJSONObject(key)
-                    if (item != null) {
-                        val ref = item.optString("ref", "श्रीमद्भगवद्गीता")
-                        val verse = item.optString("sanskrit", "")
-                        val meaning = item.optString("hindi", "")
-                        if (verse.isNotBlank() && meaning.isNotBlank()) {
-                            return GitaQuote(
-                                ref,
-                                verse,
-                                meaning,
-                                "योगानंद संदेश: नियमित ध्यान, निष्काम कर्म और ईश्वर-भक्ति से जीवन दिव्य बन जाता है।"
-                            )
-                        }
-                    }
-                }
-            } catch (_: Exception) {
-            }
+    fun fetchOnlineDailyItem(forceRefresh: Boolean = false): GitaQuote? {
+        val todayKey = currentDayKey()
+        if (!forceRefresh && volatileDayKey == todayKey && volatileQuote != null) {
+            return volatileQuote
         }
-        return allBuiltInQuotes[day % allBuiltInQuotes.size]
+        return try {
+            val connection = (URL(SOURCE_URL).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 7000
+                readTimeout = 7000
+                requestMethod = "GET"
+                setRequestProperty("Cache-Control", "no-cache")
+            }
+            connection.inputStream.bufferedReader().use { reader ->
+                val raw = reader.readText().trim()
+                val parsed = parseFromJson(raw)
+                if (parsed != null) {
+                    volatileDayKey = todayKey
+                    volatileQuote = parsed
+                }
+                parsed
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun parseFromJson(raw: String): GitaQuote? {
+        if (raw.isEmpty()) return null
+        return if (raw.startsWith("{")) {
+            val obj = JSONObject(raw)
+            val dataObj = obj.optJSONObject("today") ?: obj
+            parseSingleQuoteObject(dataObj)
+        } else if (raw.startsWith("[")) {
+            val arr = JSONArray(raw)
+            if (arr.length() == 0) return null
+            val dayIndex = abs(dayOfYear365() - 1) % arr.length()
+            val itemObj = arr.optJSONObject(dayIndex) ?: arr.optJSONObject(0) ?: return null
+            parseSingleQuoteObject(itemObj)
+        } else {
+            null
+        }
+    }
+
+    private fun parseSingleQuoteObject(obj: JSONObject): GitaQuote {
+        val ref = obj.optString("reference").ifBlank { "भगवद्गीता" }
+        val verse = obj.optString("verse").ifBlank { "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।" }
+        val meaning = obj.optString("meaning").ifBlank {
+            "अपने कर्म पर अधिकार रखो, फल की आसक्ति में मत उलझो।"
+        }
+        val message = obj.optString("message").ifBlank {
+            "शांत चित्त से अपना कर्तव्य निभाएं और परिणाम ईश्वर पर छोड़ें।"
+        }
+        val sadhanaTitle = obj.optString("sadhana_title")
+            .ifBlank { obj.optString("sadhanaTitle") }
+            .ifBlank { "दैनिक साधना अभ्यास" }
+        val sadhanaDetails = obj.optString("sadhana_details")
+            .ifBlank { obj.optString("sadhanaDetails") }
+            .ifBlank {
+                "आज का एक साधना अभ्यास: शांत आसन में बैठकर मेरुदंड सीधा रखें, 5 मिनट शांत श्वास पर ध्यान दें और आज के श्लोक के भाव का मनन करें।"
+            }
+        return GitaQuote(
+            reference = ref,
+            verse = verse,
+            meaning = meaning,
+            message = message,
+            sadhanaPracticeTitle = sadhanaTitle,
+            sadhanaPracticeDetails = sadhanaDetails
+        )
+    }
+
+    fun loadAfterSevenAmOnline(): GitaQuote? {
+        if (!isSevenAmOrLater()) return null
+        return fetchOnlineDailyItem(forceRefresh = false)
+    }
+
+    fun isSevenAmOrLater(now: Calendar = Calendar.getInstance()): Boolean {
+        return now.get(Calendar.HOUR_OF_DAY) >= 7
+    }
+
+    fun dayOfYear365(now: Calendar = Calendar.getInstance()): Int {
+        val rawDay = now.get(Calendar.DAY_OF_YEAR).coerceIn(1, 366)
+        return if (rawDay > 365) 365 else rawDay
+    }
+
+    private fun currentDayKey(): String {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        return fmt.format(Date())
+    }
+
+    // ऐप के अंदर स्थायी रूप से सेव न रहे, इसके लिए डिस्क या SharedPreferences का उपयोग नहीं किया गया है।
+    fun today(@Suppress("UNUSED_PARAMETER") context: Context? = null): GitaQuote {
+        val online = loadAfterSevenAmOnline()
+        if (online != null) {
+            return online.copy(
+                meaning = buildExtendedMeaning(online.meaning, 2, dayOfYear365()),
+                message = buildExtendedMessage(online.message)
+            )
+        }
+        val dayNum = dayOfYear365()
+        val chapter = ((dayNum - 1) % 18) + 1
+        val verseNo = ((dayNum - 1) % 30) + 1
+        val statusNote = if (!isSevenAmOrLater()) {
+            "सुबह 7:00 बजे के बाद आज का ऑनलाइन श्लोक और दैनिक साधना अभ्यास उपलब्ध होगा।"
+        } else {
+            "ऑनलाइन स्रोत से श्लोक व साधना अभ्यास लोड करने के लिए इंटरनेट कनेक्शन जांचें।"
+        }
+        return GitaQuote(
+            reference = "भगवद्गीता — अध्याय $chapter, श्लोक $verseNo (दिन $dayNum/365)",
+            verse = "ऑनलाइन श्लोक (प्रातः 7:00 बजे उपलब्ध)",
+            meaning = buildExtendedMeaning(statusNote, chapter, verseNo),
+            message = buildExtendedMessage(statusNote),
+            sadhanaPracticeTitle = "दैनिक साधना अभ्यास (प्रातः 7:00 बजे)",
+            sadhanaPracticeDetails = statusNote
+        )
     }
 }
