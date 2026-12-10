@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -13,8 +14,8 @@ import androidx.core.content.ContextCompat
 
 /**
  * 65 रंगीन मौलिक SVG वॉलपेपर / सजावटी चित्र हटा दिए गए हैं।
- * यह फ़ाइल केवल ऐप के लोगो (परमहंस योगानंद जी का फ़ोटो) तथा
- * संबंधित गुरु के बॉक्स/सेक्शन में उसी गुरु का फ़ोटो/चित्र दिखाने के लिए है।
+ * यह फ़ाइल ऐप के लोगो (परमहंस योगानंद जी का फ़ोटो व नाम) तथा
+ * हर गुरु के बॉक्स/आइकॉन में उसी गुरु की फ़ोटो के साथ उसका नाम लिखकर दिखाती है।
  */
 object VectorGallery {
 
@@ -33,19 +34,65 @@ object VectorGallery {
             GuruId.PARAMHANSA_YOGANANDA -> "gurus/paramhansa_yogananda.jpg"
         }
 
-        val bitmapFromAssets = loadBitmapFromAssets(context, assetPath)
-        if (bitmapFromAssets != null) {
-            return BitmapDrawable(context.resources, bitmapFromAssets)
+        val sourceBitmap = loadBitmapFromAssets(context, assetPath)
+            ?: drawableToBitmap(
+                context,
+                when (guruId) {
+                    GuruId.PARAMHANSA_YOGANANDA -> R.drawable.vec_sacred_om_lotus
+                    GuruId.BABAJI,
+                    GuruId.LAHIRI_MAHASAYA,
+                    GuruId.SRI_YUKTESWAR -> R.drawable.vec_kriya_chakra
+                }
+            )
+
+        val composed = composeGuruIconWithName(sourceBitmap, guruId.displayName)
+        return BitmapDrawable(context.resources, composed)
+    }
+
+    private fun composeGuruIconWithName(photo: Bitmap?, guruName: String): Bitmap {
+        val width = 320
+        val height = 380
+        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+
+        val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#FAF7F0")
+            style = Paint.Style.FILL
+        }
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#C5A467")
+            style = Paint.Style.STROKE
+            strokeWidth = 6f
+        }
+        val nameBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#EFE9DC")
+            style = Paint.Style.FILL
+        }
+        val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#241F1A")
+            textSize = 23f
+            isFakeBoldText = true
+            textAlign = Paint.Align.CENTER
         }
 
-        val fallbackResId = when (guruId) {
-            GuruId.PARAMHANSA_YOGANANDA -> R.drawable.vec_sacred_om_lotus
-            GuruId.BABAJI,
-            GuruId.LAHIRI_MAHASAYA,
-            GuruId.SRI_YUKTESWAR -> R.drawable.vec_kriya_chakra
+        val cardRect = RectF(6f, 6f, width - 6f, height - 6f)
+        canvas.drawRoundRect(cardRect, 28f, 28f, cardPaint)
+        canvas.drawRoundRect(cardRect, 28f, 28f, borderPaint)
+
+        // ऊपर फ़ोटो का हिस्सा
+        val photoRect = RectF(18f, 18f, width - 18f, height - 86f)
+        if (photo != null) {
+            val srcRect = Rect(0, 0, photo.width, photo.height)
+            canvas.drawBitmap(photo, srcRect, photoRect, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         }
-        return ContextCompat.getDrawable(context, fallbackResId)
-            ?: createLightGuruBadgeDrawable(guruId)
+
+        // नीचे गुरु का नाम लिखने की पट्टी
+        val labelRect = RectF(14f, height - 74f, width - 14f, height - 16f)
+        canvas.drawRoundRect(labelRect, 18f, 18f, nameBgPaint)
+        val textBaseline = labelRect.centerY() - ((namePaint.descent() + namePaint.ascent()) / 2f)
+        canvas.drawText(guruName, labelRect.centerX(), textBaseline, namePaint)
+
+        return out
     }
 
     private fun loadBitmapFromAssets(context: Context, path: String): Bitmap? {
@@ -58,33 +105,17 @@ object VectorGallery {
         }
     }
 
-    private fun createLightGuruBadgeDrawable(guruId: GuruId): Drawable {
-        val width = 240
-        val height = 240
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#F5F2EB")
-            style = Paint.Style.FILL
+    private fun drawableToBitmap(context: Context, resId: Int): Bitmap? {
+        val drawable = ContextCompat.getDrawable(context, resId) ?: return null
+        if (drawable is BitmapDrawable && drawable.bitmap != null) {
+            return drawable.bitmap
         }
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#B89758")
-            style = Paint.Style.STROKE
-            strokeWidth = 6f
-        }
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#2B2620")
-            textSize = 24f
-            textAlign = Paint.Align.CENTER
-        }
-
-        canvas.drawRoundRect(RectF(8f, 8f, width - 8f, height - 8f), 28f, 28f, bgPaint)
-        canvas.drawRoundRect(RectF(8f, 8f, width - 8f, height - 8f), 28f, 28f, borderPaint)
-        canvas.drawText(guruId.displayName, width / 2f, height / 2f + 8f, textPaint)
-
-        return BitmapDrawable(contextResources(), bitmap)
+        val w = if (drawable.intrinsicWidth > 0) drawable.intrinsicWidth else 240
+        val h = if (drawable.intrinsicHeight > 0) drawable.intrinsicHeight else 240
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        drawable.setBounds(0, 0, c.width, c.height)
+        drawable.draw(c)
+        return bmp
     }
-
-    private fun contextResources() = android.content.res.Resources.getSystem()
 }
