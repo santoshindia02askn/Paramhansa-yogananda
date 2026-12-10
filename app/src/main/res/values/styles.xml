@@ -11,4 +11,5 @@
     </style>
 
     <style name="AppTheme" parent="Theme.ParamahansaSadhana" />
+    <style name="Theme.ParamahansaLight" parent="Theme.ParamahansaSadhana" />
 </resources>
