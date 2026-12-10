@@ -8,4 +8,13 @@
     <color name="light_accent_soft">#F7EFE2</color>
     <color name="text_primary">#221E1A</color>
     <color name="text_secondary">#5A5248</color>
+    <color name="app_bg">#FAF7F0</color>
+    <color name="header_bg">#221E1A</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_alt_bg">#F2ECE0</color>
+    <color name="accent_gold">#C89B3C</color>
+    <color name="accent_warm">#8B5E2B</color>
+    <color name="text_dark">#221E1A</color>
+    <color name="text_muted">#5A5248</color>
+    <color name="text_on_dark">#FAF7F0</color>
 </resources>
