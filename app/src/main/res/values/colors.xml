@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="saffron_primary">#E65100</color>
-    <color name="saffron_light">#FF8F00</color>
-    <color name="gold_accent">#FFD54F</color>
-    <color name="deep_indigo">#1A237E</color>
-    <color name="royal_purple">#4A148C</color>
-    <color name="lotus_pink">#C2185B</color>
-    <color name="emerald_peace">#00695C</color>
-    <color name="cream_bg">#FFF8EE</color>
-    <color name="card_bg">#FFFFFF</color>
-    <color name="text_dark">#211A14</color>
-    <color name="text_muted">#6D5D4E</color>
+    <color name="light_bg">#FAF7F0</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_card_alt">#F2ECE0</color>
+    <color name="light_border">#D8CBB0</color>
+    <color name="light_accent">#8B5E2B</color>
+    <color name="light_accent_soft">#F7EFE2</color>
+    <color name="text_primary">#221E1A</color>
+    <color name="text_secondary">#5A5248</color>
 </resources>
