@@ -3,6 +3,7 @@ package com.sadhana.yogananda;
 import android.app.Activity;
 import android.os.Bundle;
 import android.widget.TextView;
+import com.example.paramahansayogananda.R;
 
 public class DetailActivity extends Activity {
 
